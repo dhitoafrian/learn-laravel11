@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProductController;
 
@@ -38,6 +39,31 @@ Route::get('/session', function () {
 });
 
 
-//belajar session
+//belajar session / scema latihan before real task
 Route::get('/', [ProductController::class, 'index'])->name('product.index');
 Route::post('/add-product', [ProductController::class, 'store'])->name('product.store');
+
+// cart
+// Route::get('/add', function(){
+//     $cart = session()->get('cart', []);
+//     $cart[] = ['id' => rand(1, 10), 'name' => 'produk tes'];
+//     session(['cart' => $cart]);
+//     return session('cart');
+// });
+
+// Route::get('/show', function() {
+//     return session('cart');
+// });
+
+Route::get('clear', function() {
+    session()->forget('cart');
+
+    return 'cart cleared';
+});
+
+
+Route::get('/add', [CartController::class, 'index'])->name('cart.index');
+Route::post('/add-product', [CartController::class, 'store'])->name('cart.store');
+Route::get('/show', [CartController::class, 'show'])->name('cart.show');
+Route::patch('/remove',[CartController::class, 'delete'])->name('cart.remove');
+Route::patch('/clear',[CartController::class, 'delete'])->name('cart.clear');
