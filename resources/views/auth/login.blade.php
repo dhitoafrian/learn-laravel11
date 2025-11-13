@@ -23,6 +23,9 @@
         </ul>
     @endif
 
+    @if (session('error'))
+        <p>{{ 'error' }}</p>
+    @endif
     <form action="{{ route('login.store') }}" method="POST">
         @csrf
         <div>

@@ -13,7 +13,9 @@
 
     <form action="{{ route('logout') }}" method="POST">
         @csrf
+        <p>{{ $user->name }}</p>
         <button type="submit">logout</button>
     </form>
+
 </body>
 </html>

@@ -1,12 +1,13 @@
 <?php
 
-use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProductController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Route::get('/', function () {
+//     return view('welcome');
+// });
 
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 Route::get('posts/create', [PostController::class, 'create'])->name('posts.create');
@@ -26,9 +27,17 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+
+    Route::get('/dashboard', [AuthController::class, 'userShow'])->name('dashbaord');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
+
+Route::get('/session', function () {
+    return session('nama');
+});
+
+
+//belajar session
+Route::get('/', [ProductController::class, 'index'])->name('product.index');
+Route::post('/add-product', [ProductController::class, 'store'])->name('product.store');

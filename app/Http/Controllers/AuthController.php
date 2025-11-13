@@ -60,6 +60,13 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Logout Seccessfully!');
+        return redirect()->route('login')->with('success', 'Logout Seccessfully');
+    }
+
+    public function userShow()
+    {
+        $user = Auth::user();
+
+        return view('dashboard', compact('user'));
     }
 }
