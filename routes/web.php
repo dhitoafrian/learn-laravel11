@@ -64,6 +64,6 @@ Route::get('clear', function() {
 
 Route::get('/add', [CartController::class, 'index'])->name('cart.index');
 Route::post('/add-product', [CartController::class, 'store'])->name('cart.store');
-Route::get('/show', [CartController::class, 'show'])->name('cart.show');
+Route::get('/edit{id}', [CartController::class, 'edit'])->name('cart.edit');
 Route::patch('/remove',[CartController::class, 'delete'])->name('cart.remove');
 Route::patch('/clear',[CartController::class, 'delete'])->name('cart.clear');

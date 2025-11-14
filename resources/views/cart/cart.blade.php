@@ -51,6 +51,9 @@
                             <td>
                                 <a href="{{ route('cart.remove', $id) }}" class="btn btn-sm btn-outline-danger">Hapus</a>
                             </td>
+                            <td>
+                                <a href="{{ route('cart.edit', $id)}}" name="id" class="btn btn-sm btn-outline-danger">+</a>
+                            </td>
                         </tr>
                         @endforeach
                     </tbody>
