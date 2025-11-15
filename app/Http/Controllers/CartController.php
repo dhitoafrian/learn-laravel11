@@ -98,4 +98,25 @@ class CartController extends Controller
 
         return redirect()->route('cart.index')->with('success', 'Quantity succeedfully!');
     }
+
+    public function delete(Request $request)
+    {
+        $id = $request->input('id');
+        $cart = session()->get('cart', []);
+
+        if (isset($cart[$id])) {
+            unset($cart[$id]);
+            session()->put('cart'. $cart);
+            return redirect()->route('cart.index')->with('success', 'cart deleted successfully');
+        }
+
+        return redirect()->route('cart.index')->with('error', 'cart not found!');
+    }
+
+    public function clear()
+    {
+        session()->forget('cart');
+
+        return redirect()->route('cart.index')->with('success', 'cart deleted all seccessfully!');
+    }
 }

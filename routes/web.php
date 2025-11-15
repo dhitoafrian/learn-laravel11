@@ -55,15 +55,15 @@ Route::post('/add-product', [ProductController::class, 'store'])->name('product.
 //     return session('cart');
 // });
 
-Route::get('clear', function() {
-    session()->forget('cart');
+// Route::get('clear', function() {
+//     session()->forget('cart');
 
-    return 'cart cleared';
-});
+//     return 'cart cleared';
+// });
 
 
 Route::get('/add', [CartController::class, 'index'])->name('cart.index');
 Route::post('/add-product', [CartController::class, 'store'])->name('cart.store');
 Route::get('/edit{id}', [CartController::class, 'edit'])->name('cart.edit');
 Route::patch('/remove',[CartController::class, 'delete'])->name('cart.remove');
-Route::patch('/clear',[CartController::class, 'delete'])->name('cart.clear');
+Route::get('/clear',[CartController::class, 'clear'])->name('cart.clear');
