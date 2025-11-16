@@ -1,28 +1,22 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Flash Message Demo')</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Session Cart</title>
+     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-light">
-
-    <div class="container py-4">
-        <h2 class="text-center mb-4">🧺 Mini Project: Flash Message System</h2>
-
-        {{-- Tempat pesan notifikasi --}}
+<body class="bg-gray-100 p-6">
+    <div class="max-w-3xl mx-auto bg-white p-6 rounded shadow">
+        <h1 class="text-2xl font-bold mb-4">Session Cart (No DB)</h1>
         @if (session('success'))
-            <div class="alert alert-sucecss alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+            <div class="bg-green-100 text-green-800 p-3 rounded mb-3">{{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="bg-red-100 text-red-800 p-3 rounded mb-3">{{ session('error') }}</div>
         @endif
 
-        {{-- Konten utama --}}
         @yield('content')
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

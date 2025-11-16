@@ -3,120 +3,118 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CartController extends Controller
 {
-    public function index()
+    // Tampilkan form dan cart
+    public function index(Request $request)
     {
+        // Ambil cart dari session, default empty array
+        $cart = session('cart', []);
+        return view('cart.index', compact('cart'));
+    }
+
+    // Tambah item ke cart (data dari user)
+    public function add(Request $request)
+    {
+        // Validasi input (simple)
+        $data = $request->validate([
+            'nama' => 'required|string|max:255',
+            'harga' => 'required|numeric|min:0',
+            'qty' => 'required|integer|min:1',
+        ]);
+
+        // Buat id unik untuk item ini (bukan id produk)
+        $id = (string) Str::uuid();
+
+        $item = [
+            'id' => $id,
+            'nama' => $data['nama'],
+            'harga' => (float) $data['harga'],
+            'qty' => (int) $data['qty'],
+            'subtotal' => (float) $data['harga'] * (int) $data['qty'],
+            'added_at' => now()->toDateTimeString(),
+        ];
+
+        // Ambil cart dari session (atau kosong kalau belum ada)
         $cart = session('cart', []);
 
-        return view('cart.cart', compact('cart'));
-    }
+        // Tambah item
+        $cart[$id] = $item; // pakai associative keyed by id supaya gampang update/hapus
 
-    // public function store(Request $request)
-    // {
-    //     $cart = session()->get('cart', []);
-
-    //     // ambil data input dari form user
-    //     $name = $request->input('name');
-    //     $price = (int) $request->input('price');
-
-    //     // bikin id unik (bebas, hanya pembeda)
-    //     $id = uniqid();
-
-    //     // jika produk dengan nama yang sama sudah ada, tambahkan qty
-    //     $found = false;
-    //     foreach ($cart as $key => $item) {
-    //         if ($item['name'] === $name) {
-    //             $cart[$key]['qty'] += 1;
-    //             $found = true;
-    //             break;
-    //         }
-    //     }
-
-    //     if (! $found) {
-    //         $cart[$id] = [
-    //             'id' => $id,
-    //             'name' => $name,
-    //             'price' => $price,
-    //             'qty' => 1,
-    //         ];
-    //     }
-
-    //     session(['cart' => $cart]);
-
-    //     return redirect()->route('cart.index')->with('success', 'Produk berhasil ditambahkan!');
-    // }
-
-    public function store(Request $request)
-    {
-        // cek apakah cart punya data yg serupa atau tidak
-        $cart = session()->get('cart', []);
-
-        //ambil inputan user
-        $name = $request->input('name');
-        $price = (int) $request->input('price');
-
-        $id = uniqid();
-
-        $found = false;
-        foreach ($cart as $key => $item) {
-            if ($item['name'] === $name) {
-                $cart[$key]['qty'] += 1;
-                $found = true;
-                break;
-            }
-        }
-        if (! $found) {
-            $cart[$id] = [
-                'id' => $id,
-                'name' => $name,
-                'price' => $price,
-                'qty' => 1,
-            ];
-        };
-
+        // Simpan kembali ke session
         session(['cart' => $cart]);
 
-        return redirect()->route('cart.index')->with('success', 'cart added successfully!');
+        // Flash message untuk notif singkat
+        session()->flash('success', 'Item ditambahkan ke cart.');
+
+        return redirect()->route('cart.index');
     }
 
-    public function edit(Request $request, $id)
+    // Update qty item
+    public function update(Request $request, $id)
     {
+        $data = $request->validate([
+            'qty' => 'required|integer|min:1',
+        ]);
 
-        $cart = session()->get('cart', []);
-
-        if (isset($cart[$id])) {
-            $cart[$id]['qty']++;
-        } else {
-            // Jika ID tidak ditemukan (misalnya: produk sudah dihapus), berikan error
-            return redirect()->route('cart.index')->with('error', 'Produk tidak ditemukan di keranjang!');
+        $cart = session('cart', []);
+        if (!isset($cart[$id])) {
+            session()->flash('error', 'Item tidak ditemukan di cart.');
+            return redirect()->route('cart.index');
         }
 
+        $cart[$id]['qty'] = (int) $data['qty'];
+        $cart[$id]['subtotal'] = $cart[$id]['harga'] * $cart[$id]['qty'];
+        session(['cart' => $cart]);
 
-        session()->put('cart', $cart);
-
-        return redirect()->route('cart.index')->with('success', 'Quantity succeedfully!');
+        session()->flash('success', 'Qty item berhasil diupdate.');
+        return redirect()->route('cart.index');
     }
 
-    public function delete(Request $request)
+    // Remove item by id
+    public function remove(Request $request, $id)
     {
-        $id = $request->input('id');
-        $cart = session()->get('cart', []);
-
+        $cart = session('cart', []);
         if (isset($cart[$id])) {
             unset($cart[$id]);
-            session()->put('cart'. $cart);
-            return redirect()->route('cart.index')->with('success', 'cart deleted successfully');
+            session(['cart' => $cart]);
+            session()->flash('success', 'Item dihapus dari cart.');
+        } else {
+            session()->flash('error', 'Item tidak ditemukan.');
         }
 
-        return redirect()->route('cart.index')->with('error', 'cart not found!');
+        return redirect()->route('cart.index');
     }
 
-    public function clear()
+    // Clear cart (hapus semua)
+    public function clear(Request $request)
     {
+        // Cara 1: hapus key tertentu
         session()->forget('cart');
 
-        return redirect()->route('cart.index')->with('success', 'cart deleted all seccessfully!');
+        // Cara 2: session()->flush(); // HATI-HATI: menghapus semua session (termasuk login)
+        session()->flash('success', 'Cart dikosongkan.');
+        return redirect()->route('cart.index');
+    }
+
+    // Checkout (contoh: hanya flash dan clear)
+    public function checkout(Request $request)
+    {
+        $cart = session('cart', []);
+        if (empty($cart)) {
+            session()->flash('error', 'Cart kosong. Tidak bisa checkout.');
+            return redirect()->route('cart.index');
+        }
+
+        // Simulasi checkout: mis. proses pembayaran, dsb.
+        // Karena kita tidak pakai DB, kita hanya flash summary dan clear cart.
+
+        $total = array_sum(array_map(fn($i) => $i['subtotal'], $cart));
+        session()->flash('success', "Checkout sukses. Total: Rp " . number_format($total, 0, ',', '.'));
+        session()->forget('cart');
+
+        return redirect()->route('cart.index');
     }
 }

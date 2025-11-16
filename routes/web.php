@@ -62,8 +62,9 @@ Route::post('/add-product', [ProductController::class, 'store'])->name('product.
 // });
 
 
-Route::get('/add', [CartController::class, 'index'])->name('cart.index');
-Route::post('/add-product', [CartController::class, 'store'])->name('cart.store');
-Route::get('/edit{id}', [CartController::class, 'edit'])->name('cart.edit');
-Route::patch('/remove',[CartController::class, 'delete'])->name('cart.remove');
-Route::get('/clear',[CartController::class, 'clear'])->name('cart.clear');
+Route::get('/', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add' , [CartController::class, 'add'])->name('cart.add');
+Route::post('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
+Route::post('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+Route::post('cart/clear', [CartController::class, 'clear'])->name('cart.clear');
+Route::post('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
